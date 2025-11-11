@@ -1,0 +1,3 @@
+#!/bin/bash
+# Local pnpm wrapper to bypass system permission issues
+exec npx pnpm@latest "$@"

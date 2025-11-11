@@ -1,36 +1,37 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuth } from '@/hooks/useAuth';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { authService } from '@/services/auth';
+import { setAuthData } from '@/lib/api';
+import type { LoginRequest } from '@/types/user';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('demo@example.com');
   const [password, setPassword] = useState('password');
-  const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  const loginMutation = useMutation({
+    mutationFn: (credentials: LoginRequest) => authService.login(credentials),
+    onSuccess: (data) => {
+      setAuthData(data);
+      navigate('/dashboard');
+    },
+    onError: (error: any) => {
+      console.error('Login failed:', error);
+      setError(error?.response?.data?.message || 'Login failed. Please try again.');
+    },
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      const mockUser = {
-        id: '1',
-        name: 'John Doe',
-        email: email,
-        avatar: undefined,
-      };
-      
-      login(mockUser, 'mock-token-123');
-      navigate('/dashboard');
-      setIsLoading(false);
-    }, 1000);
+    setError(null);
+    loginMutation.mutate({ email, password });
   };
 
   return (
@@ -52,7 +53,7 @@ export const LoginPage = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                disabled={isLoading}
+                disabled={loginMutation.isPending}
               />
             </div>
             
@@ -64,7 +65,7 @@ export const LoginPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                disabled={isLoading}
+                disabled={loginMutation.isPending}
               />
             </div>
             
@@ -77,8 +78,14 @@ export const LoginPage = () => {
               </Link>
             </div>
             
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? (
+            {error && (
+              <div className="text-sm text-destructive text-center bg-destructive/10 p-2 rounded">
+                {error}
+              </div>
+            )}
+            
+            <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
+              {loginMutation.isPending ? (
                 <>
                   <LoadingSpinner size="sm" className="mr-2" />
                   Signing In...

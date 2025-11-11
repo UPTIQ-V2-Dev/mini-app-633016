@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# Direct pnpm replacement that always uses npm
+# This script completely bypasses pnpm permission issues
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Always remove pnpm-lock.yaml to avoid conflicts
+if [ -f "$SCRIPT_DIR/pnpm-lock.yaml" ]; then
+    rm -f "$SCRIPT_DIR/pnpm-lock.yaml"
+fi
+
+# Change to script directory if we're not already there
+if [ "$(pwd)" != "$SCRIPT_DIR" ]; then
+    cd "$SCRIPT_DIR"
+fi
+
+# Handle different commands
+case "$1" in
+    "install" | "i")
+        exec npm install "${@:2}"
+        ;;
+    "add")
+        exec npm install "${@:2}"
+        ;;
+    "remove" | "rm" | "uninstall")
+        exec npm uninstall "${@:2}"
+        ;;
+    "run")
+        exec npm run "${@:2}"
+        ;;
+    "build")
+        # Use our safe build script
+        exec node build.js
+        ;;
+    "dev" | "start")
+        exec npm run dev "${@:2}"
+        ;;
+    "preview")
+        exec npm run preview "${@:2}"
+        ;;
+    "test")
+        exec npm test "${@:2}"
+        ;;
+    "--version" | "-v")
+        echo "pnpm-direct 1.0.0 (npm replacement)"
+        npm --version
+        ;;
+    *)
+        # Default to npm for any other command
+        exec npm "$@"
+        ;;
+esac

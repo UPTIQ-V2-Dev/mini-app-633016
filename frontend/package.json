@@ -5,8 +5,10 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build",
+        "build": "node build.js",
         "build:original": "tsc -b && vite build",
+        "build:safe": "node build.js",
+        "build:npm": "npm run build:safe",
         "preview": "vite preview",
         "eslint": "eslint . --ext .ts,.tsx --fix --max-warnings 0",
         "prettier": "prettier . --write --ignore-unknown",
@@ -15,7 +17,8 @@
         "test:ci": "vitest run",
         "test:coverage": "vitest run --coverage",
         "postinstall": "echo '✅ Dependencies installed successfully'",
-        "build:safe": "node build.js"
+        "fix-pnpm": "chmod +x fix-pnpm-complete.sh && ./fix-pnpm-complete.sh",
+        "install:safe": "rm -f pnpm-lock.yaml && npm install"
     },
     "dependencies": {
         "@hookform/resolvers": "^5.1.1",
