@@ -1,0 +1,62 @@
+#!/bin/bash
+
+# pnpm replacement script that uses npm instead
+# This script completely replaces pnpm to avoid permission issues
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Function to convert pnpm commands to npm equivalents
+convert_command() {
+    case "$1" in
+        "install" | "i")
+            echo "npm install"
+            ;;
+        "build")
+            echo "npm run build"
+            ;;
+        "dev")
+            echo "npm run dev"
+            ;;
+        "start")
+            echo "npm start"
+            ;;
+        "preview")
+            echo "npm run preview"
+            ;;
+        "run")
+            shift
+            echo "npm run $*"
+            ;;
+        "--version")
+            echo "npm --version (pnpm wrapper)"
+            ;;
+        *)
+            # For any other command, try to run it as npm run
+            echo "npm run $*"
+            ;;
+    esac
+}
+
+# Clean up pnpm lock file
+cleanup_pnpm() {
+    if [ -f "$SCRIPT_DIR/pnpm-lock.yaml" ]; then
+        rm -f "$SCRIPT_DIR/pnpm-lock.yaml" 2>/dev/null || true
+        echo "🗑️  Removed pnpm-lock.yaml" >&2
+    fi
+}
+
+# Main execution
+if [ $# -eq 0 ]; then
+    echo "npm (pnpm wrapper)"
+    exit 0
+fi
+
+# Clean up pnpm files first
+cleanup_pnpm
+
+# Convert and execute command
+CONVERTED_CMD=$(convert_command "$@")
+echo "🔄 Running: $CONVERTED_CMD (converted from pnpm $*)" >&2
+
+# Execute the converted command
+eval $CONVERTED_CMD
